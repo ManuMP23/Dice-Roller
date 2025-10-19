@@ -13,7 +13,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.example.diceroller.ui.theme.DiceRollerTheme
@@ -46,7 +45,8 @@ fun DiceRollerApp() {
 fun DiceWithButtons(modifier: Modifier = Modifier) {
     var result1 by remember { mutableStateOf(1) }
     var result2 by remember { mutableStateOf(1) }
-    var secondDiceEnabled by remember { mutableStateOf(true) }
+    var segundodadoactivo by remember { mutableStateOf(true) }
+    var tipodetirada by remember { mutableStateOf("none") } // para saber si la tirada fue simple o doble
 
     fun getDiceImage(result: Int): Int {
         return when (result) {
@@ -75,16 +75,31 @@ fun DiceWithButtons(modifier: Modifier = Modifier) {
         Image(
             painter = painterResource(getDiceImage(result2)),
             contentDescription = result2.toString(),
-            modifier = if (secondDiceEnabled) Modifier else Modifier.alpha(0.3f)
+            modifier = if (segundodadoactivo) Modifier else Modifier.alpha(0.3f)
         )
 
         Spacer(modifier = Modifier.height(32.dp))
+
+        // Mostrar resultados según la tirada
+        when (tipodetirada) {
+            "primero" -> Text(
+                text = "Resultado: $result1",
+                color = Color.White
+            )
+            "ambos" -> Text(
+                text = "Resultados: $result1 y $result2 (Total: ${result1 + result2})",
+                color = Color.White
+            )
+        }
+
+        Spacer(modifier = Modifier.height(24.dp))
 
         // Boton para primer dado solo
         Button(
             onClick = {
                 result1 = (1..6).random()
-                secondDiceEnabled = false // oscurecer el segundo
+                segundodadoactivo = false // oscurecer el segundo
+                tipodetirada = "primero" // recordar tipo de tirada
             },
             colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF5E4BCE))
         ) {
@@ -98,7 +113,8 @@ fun DiceWithButtons(modifier: Modifier = Modifier) {
             onClick = {
                 result1 = (1..6).random()
                 result2 = (1..6).random()
-                secondDiceEnabled = true
+                segundodadoactivo = true
+                tipodetirada = "ambos" // recordar tipo de tirada
             },
             colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF5E4BCE))
         ) {
